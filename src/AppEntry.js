@@ -9,44 +9,29 @@
 import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
 import {
-	SafeAreaView,
-	ScrollView,
-	StatusBar,
 	StyleSheet,
-	Text,
-	useColorScheme,
-	View,
 } from 'react-native';
 import { Provider as PaperProvider } from 'react-native-paper';
-import { Provider } from 'react-redux';
 import RootNavigation from './router/rootNavigation';
-import store from './store';
 import { QueryClientProvider, QueryClient } from 'react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-// import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-// GoogleSignin.configure({
-//   webClientId: '376495499824-5t95jnj5vnj4rgplp0fkvn2707q6b7rb.apps.googleusercontent.com',
-//   offlineAccess: true,
-// });
+
 const queryClient = new QueryClient();
-class AppEntry extends React.Component {
-	render() {
-		return (
-			<GestureHandlerRootView style={{ flex: 1 }}>
-				<QueryClientProvider client={queryClient}>
-					<PaperProvider>
-						<Provider store={store}>
-							<NavigationContainer>
-								<RootNavigation></RootNavigation>
-							</NavigationContainer>
-						</Provider>
-					</PaperProvider>
-				</QueryClientProvider>
-			</GestureHandlerRootView>
-		);
-	}
+const AppEntry = () => {
+	return (
+		<GestureHandlerRootView style={{ flex: 1 }}>
+			<QueryClientProvider client={queryClient}>
+				<PaperProvider>
+					<NavigationContainer>
+						<RootNavigation />
+					</NavigationContainer>
+				</PaperProvider>
+			</QueryClientProvider>
+		</GestureHandlerRootView>
+	);
 }
+
 
 const styles = StyleSheet.create({
 	sectionContainer: {

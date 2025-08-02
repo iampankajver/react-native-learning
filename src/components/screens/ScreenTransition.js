@@ -51,15 +51,15 @@ const detailsIcon = [
 
 const finalData = data.map((item, index) => ({
 	...item,
-	key: faker.random.numeric(3),
+	key: faker.number,
 	color: colors[index % colors.length],
-	name: faker.name.firstName(),
-	jobTitle: faker.name.jobTitle(),
+	name: faker.person.fullName(),
+	jobTitle: faker.person.jobTitle(),
 	categories: [...Array(3).keys()].map(() => {
 		return {
-			key: faker.random.numeric(3),
-			title: faker.name.jobType(),
-			subcats: [...Array(3).keys()].map(() => faker.name.jobType()),
+			key: faker.number,
+			title: faker.person.jobType(),
+			subcats: [...Array(3).keys()].map(() => faker.person.jobType()),
 		};
 	}),
 }));

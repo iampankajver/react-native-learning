@@ -1,10 +1,8 @@
-import React from 'react';
 import AppEntry from './src/AppEntry';
-import 'react-native-gesture-handler';
+
+import { View } from "react-native"
 
 
-export default function App() {
-  return (
-    <AppEntry/>
-  );
+export const App = () => {
+    return <AppEntry />
 }
