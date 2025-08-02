@@ -3,10 +3,12 @@ import { Slide } from "./LiquidSwipe";
 import { FC, ReactElement, useEffect } from "react";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import Color from "color";
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { runOnJS, SharedValue, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { MARGIN_WIDTH, Wave } from "./Wave";
-import { snapPoint, useVector } from "react-native-redash";
+import { snapPoint, useVector, Vector } from "react-native-redash";
+import { Feather as Icon } from "@expo/vector-icons";
+
 
 const { width, height } = Dimensions.get("screen");
 export const SIZE = width - 75;
@@ -23,12 +25,46 @@ export enum Side {
     RIGHT = 1
 }
 
+const RADIUS = 25;
+
+interface ButtonProps {
+    position: Vector<SharedValue<number>>;
+    side: Side;
+    activeSide: SharedValue<Side>;
+}
+
+const Button = ({ position, side, activeSide }: ButtonProps) => {
+    const isLeft = side === Side.LEFT;
+    const style = useAnimatedStyle(() => ({
+        position: "absolute",
+        left: isLeft ? position.x.value : width - position.x.value - MARGIN_WIDTH + MIN_LEDGE,
+        top: position.y.value - RADIUS,
+        borderRadius: RADIUS,
+        width: RADIUS * 2,
+        height: RADIUS * 2,
+        justifyContent: "center",
+        alignItems: "center",
+        opacity: withTiming(activeSide.value === Side.NONE ? 1 : 0),
+    }));
+
+    return (
+        <Animated.View style={style}>
+            <Icon
+                name={`chevron-${isLeft ? "right" : "left"}` as const}
+                size={24}
+                color="white"
+            />
+        </Animated.View>
+    );
+};
+
 
 
 export const Slider: FC<{ children: ReactElement, prev: ReactElement, next: ReactElement, setIndex: (index: number) => void, index: number }> & { Swipe: FC<{ slide: Slide }> } = ({ children, prev, next, index, setIndex }) => {
+    const hasPrev = !!prev;
+    const hasNext = !!next;
     const left = useVector(0, HEIGHT / 2)
     const right = useVector(0, HEIGHT / 2)
-    const zIndex = useSharedValue(100);
     const isTransitioningLeft = useSharedValue(false)
     const isTransitioningRight = useSharedValue(false)
     const activeSide = useSharedValue(Side.NONE)
@@ -39,9 +75,9 @@ export const Slider: FC<{ children: ReactElement, prev: ReactElement, next: Reac
 
 
     const gesture = Gesture.Pan().onBegin(({ x }) => {
-        if (x < MARGIN_WIDTH) {
+        if (x <= MARGIN_WIDTH && hasPrev) {
             activeSide.value = Side.LEFT
-        } else if (x > width - MARGIN_WIDTH) {
+        } else if (x > width - MARGIN_WIDTH && hasNext) {
             activeSide.value = Side.RIGHT
         } else {
             activeSide.value = Side.NONE
@@ -66,6 +102,7 @@ export const Slider: FC<{ children: ReactElement, prev: ReactElement, next: Reac
                 restDisplacementThreshold: isTransitioningLeft.value ? 100 : 0.01,
             }, () => {
                 if (isTransitioningLeft.value) {
+                    activeSide.value = Side.NONE
                     runOnJS(setIndex)(index - 1)
                 }
             })
@@ -81,6 +118,7 @@ export const Slider: FC<{ children: ReactElement, prev: ReactElement, next: Reac
                 restDisplacementThreshold: isTransitioningRight.value ? 100 : 0.01,
             }, () => {
                 if (isTransitioningRight.value) {
+                    activeSide.value = Side.NONE
                     runOnJS(setIndex)(index + 1)
                 }
             })
@@ -101,15 +139,17 @@ export const Slider: FC<{ children: ReactElement, prev: ReactElement, next: Reac
             {children}
 
             {prev && <Animated.View style={[StyleSheet.absoluteFill, leftStyle]}>
-                <Wave position={left} side={Side.LEFT} isTransitioning={isTransitioningLeft}>
+                <Wave position={left} side={Side.LEFT}  >
                     {prev}
                 </Wave>
+                <Button position={left} side={Side.LEFT} activeSide={activeSide} />
             </Animated.View>}
 
             {next && <Animated.View style={[StyleSheet.absoluteFill]} >
-                <Wave position={right} side={Side.RIGHT} isTransitioning={isTransitioningRight}>
+                <Wave position={right} side={Side.RIGHT}  >
                     {next}
                 </Wave>
+                <Button position={left} side={Side.RIGHT} activeSide={activeSide} />
             </Animated.View>}
 
         </Animated.View>

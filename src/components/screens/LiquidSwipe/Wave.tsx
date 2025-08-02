@@ -1,6 +1,6 @@
 import { FC, ReactElement } from 'react'
 import React, { StyleSheet, View } from 'react-native'
-import Animated, { clamp, Extrapolate, Extrapolation, interpolate, SharedValue, useAnimatedProps, useDerivedValue, withSpring } from 'react-native-reanimated'
+import Animated, { clamp, SharedValue, useAnimatedProps } from 'react-native-reanimated'
 import { Vector } from 'react-native-redash'
 import { Slide } from './LiquidSwipe'
 import MaskedView from '@react-native-community/masked-view'
@@ -26,29 +26,15 @@ const curve = (c1: Vector, c2: Vector, to: Vector) => {
 
 
 
-export const Wave: FC<{ position: Vector<SharedValue<number>>, children: ReactElement, side: Side, isTransitioning: SharedValue<boolean> }> = ({ children, position, side, isTransitioning }) => {
-    const R = useDerivedValue(() => {
-        return Math.min(position.x.value - MIN_LEDGE, WIDTH / 2);
-    });
-    const ledge = useDerivedValue(() => {
-
-        const minLedge = interpolate(
-            position.x.value,
-            [0, MIN_LEDGE],
-            [0, MIN_LEDGE],
-            Extrapolation.CLAMP
-        );
-        const baseLedge = minLedge + Math.max(0, position.x.value - MIN_LEDGE - R.value);
-        return withSpring(isTransitioning.value ? position.x.value : baseLedge);
-    });
-
+export const Wave: FC<{ position: Vector<SharedValue<number>>, children: ReactElement, side: Side }> = ({ children, position, side }) => {
     const animatedProps = useAnimatedProps(() => {
-        const stepY = position.x.value - MIN_LEDGE
-        const stepX = R.value / 2
+        const R = clamp(position.x.value, MARGIN_WIDTH - MIN_LEDGE, WIDTH)
+        const stepX = R / 2
+        const stepY = Math.max(position.x.value, MARGIN_WIDTH - MIN_LEDGE)
 
-        const C = stepY * 0.5522847498;
+        const C = R * 0.5522847498;
 
-        const p1 = vec2(ledge.value, position.y.value - 2 * stepY)
+        const p1 = vec2(position.x.value, position.y.value - 2 * stepY)
         const p2 = vec2(p1.x + stepX, p1.y + stepY)
         const p3 = vec2(p2.x + stepX, p2.y + stepY)
         const p4 = vec2(p3.x - stepX, p3.y + stepY);
